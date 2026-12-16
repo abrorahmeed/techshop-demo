@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Texnika Onlayn — Abu Saxiy Katalog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              DEFAULT: '#185C3A',
+              dark: '#134A2E',
+              ink: '#0F1A14',
+              soft: '#EBF3EE',
+              card: '#F2F6F4',
+              cardHover: '#E9F0EC',
+            },
+            charcoal: '#111815',
+            slateMuted: '#636E69',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --ease-cozy: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Completely hide all scrollbars across all browsers */
+    * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* Cozy staggered card entrance */
+    @keyframes cardFadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-animate {
+      animation: cardFadeUp 0.46s var(--ease-cozy) both;
+      will-change: opacity, transform;
+    }
+
+    /* Gentle floating hero blobs */
+    @keyframes gentleFloat {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+      }
+      50% {
+        transform: translateY(-6px) scale(1.03);
+      }
+    }
+
+    .blob-float {
+      animation: gentleFloat 8s ease-in-out infinite;
+    }
+
+    /* Tactile cozy button press */
+    .cozy-press {
+      transition: transform 0.26s var(--ease-cozy), background-color 0.25s ease, box-shadow 0.26s var(--ease-cozy), border-color 0.25s ease;
+    }
+    .cozy-press:active {
+      transform: scale(0.968);
+    }
+
+    /* Morphing Sticky Header States */
+    #mainHeader {
+      transition: background-color 0.38s var(--ease-cozy), box-shadow 0.38s var(--ease-cozy), backdrop-filter 0.38s var(--ease-cozy);
+    }
+
+    #brandLogoLink {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: left 0.44s var(--ease-cozy), transform 0.44s var(--ease-cozy), opacity 0.28s var(--ease-cozy);
+      will-change: left, transform, opacity;
+    }
+
+    #mainHeader.is-scrolled #brandLogoLink {
+      left: 0;
+      transform: translateX(0);
+    }
+
+    #navSearchTrigger {
+      opacity: 0;
+      transform: translateX(8px) scale(0.88);
+      pointer-events: none;
+      transition: opacity 0.34s var(--ease-cozy), transform 0.38s var(--ease-cozy), color 0.2s ease;
+    }
+
+    #mainHeader.is-scrolled #navSearchTrigger {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+
+    #navDefaultView {
+      transition: opacity 0.28s var(--ease-cozy), transform 0.34s var(--ease-cozy);
+    }
+
+    #mainHeader.search-open #navDefaultView {
+      opacity: 0;
+      transform: scale(0.97);
+      pointer-events: none;
+    }
+
+    #navSearchBarView {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.32s var(--ease-cozy), transform 0.36s var(--ease-cozy);
+    }
+
+    #mainHeader.search-open #navSearchBarView {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Full-Screen Slide-Up Item Sheet (iwant boutique inspired) */
+    .slide-up-sheet {
+      transform: translateY(100%);
+      opacity: 0.96;
+      pointer-events: none;
+      transition: transform 0.44s var(--ease-cozy), opacity 0.34s var(--ease-cozy);
+      will-change: transform;
+    }
+    .slide-up-sheet.active {
+      transform: translateY(0%);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.36s var(--ease-cozy);
+    }
+    .sheet-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Toast feedback */
+    #orderToast {
+      transition: opacity 0.32s var(--ease-cozy), transform 0.36s var(--ease-cozy);
+    }
+  </style>
+</head>
+<body class="bg-white text-charcoal font-sans antialiased selection:bg-forest selection:text-white">
+
+  <!-- MORPHING STICKY HEADER -->
+  <header id="mainHeader" class="sticky top-0 z-30 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 relative flex items-center">
+      
+      <!-- Default Navbar Layer (Centered at top -> Left Logo + Right Bare Search Icon on scroll) -->
+      <div id="navDefaultView" class="relative w-full h-full flex items-center justify-end">
+        
+        <!-- Brand Logo (Morphs from center to left) -->
+        <a
+          id="brandLogoLink"
+          href="#"
+          onclick="resetCatalog(); return false;"
+          class="flex items-center gap-2.5 shrink-0 group focus:outline-none"
+        >
+          <div class="w-10 h-10 rounded-2xl bg-forest text-white flex items-center justify-center shadow-xs group-hover:bg-forest-dark transition-colors">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="18" rx="3" />
+              <line x1="4" y1="9" x2="20" y2="9" />
+              <circle cx="8" cy="6" r="0.8" fill="currentColor" />
+              <circle cx="12" cy="15" r="2.5" />
+            </svg>
+          </div>
+          <div>
+            <span class="block text-base sm:text-lg font-extrabold tracking-tight text-charcoal leading-none">
+              TEXNIKA <span class="text-forest">SHOP</span>
+            </span>
+            
+          </div>
+        </a>
+
+        <!-- Bare Minimal Search Icon on Right (Appears on scroll without circle/border) -->
+        <button
+          id="navSearchTrigger"
+          type="button"
+          onclick="openNavbarSearch()"
+          aria-label="Qidirish"
+          class="p-2 text-charcoal hover:text-forest active:scale-90 focus:outline-none"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+        </button>
+
+      </div>
+
+      <!-- Full-Width Search Bar Layer (Morphs in when search icon clicked) -->
+      <div id="navSearchBarView" class="absolute inset-x-4 sm:inset-x-6 lg:inset-x-8 inset-y-0 flex items-center">
+        <div class="relative w-full flex items-center">
+          <span class="absolute left-4 flex items-center text-forest pointer-events-none">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="20" y1="20" x2="16.2" y2="16.2" />
+            </svg>
+          </span>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Texnika nomi yoki toifasini yozing..."
+            class="w-full h-11 sm:h-12 pl-11 pr-11 text-sm font-semibold bg-forest-card text-charcoal placeholder:text-slateMuted rounded-full border border-forest/20 focus:border-forest focus:bg-white focus:outline-none shadow-xs transition-all"
+          />
+          <button
+            id="closeSearchBtn"
+            type="button"
+            onclick="closeNavbarSearch()"
+            aria-label="Qidiruvni yopish"
+            class="absolute right-3.5 w-8 h-8 flex items-center justify-center text-slateMuted hover:text-charcoal active:scale-90 transition-all"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 pb-16 space-y-8 sm:space-y-12">
+
+    <!-- COZY MINT-SAGE HERO BANNER -->
+    <section class="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#E6F0EA] via-[#EFF5F1] to-[#F7FAF8] p-6 sm:p-10 lg:p-12 card-animate">
+      <!-- Subtle decorative soft organic circles -->
+      <div class="pointer-events-none absolute -right-16 -top-16 w-64 h-64 sm:w-96 sm:h-96 rounded-full bg-forest/[0.06] blob-float"></div>
+      <div class="pointer-events-none absolute right-24 -bottom-24 w-56 h-56 rounded-full bg-forest/[0.05] blob-float" style="animation-delay: -3s;"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        
+        <!-- Left Content -->
+        <div class="lg:col-span-7 space-y-4 sm:space-y-5">
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-charcoal leading-[1.12]">
+            Uyingiz uchun <br class="hidden sm:inline" />
+            <span class="text-forest">aqlli texnika</span>
+          </h1>
+
+          <p class="text-sm sm:text-base font-medium text-slateMuted max-w-md">
+            Abu Saxiy bozoridagi ishonchli va zamonaviy maishiy texnikalar katalogi.
+          </p>
+
+          <div class="pt-1 flex flex-wrap items-center gap-3">
+            <a
+              href="#catalogSection"
+              class="cozy-press inline-flex items-center gap-2.5 h-11 sm:h-12 px-6 rounded-full bg-forest hover:bg-forest-dark text-white text-xs sm:text-sm font-bold shadow-sm"
+            >
+              <span>Katalogni ko‘rish</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 5 16 12 9 19" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Showcase Visual -->
+        <div class="lg:col-span-5">
+          <div class="relative mx-auto max-w-sm lg:max-w-none aspect-[4/3] rounded-[20px] overflow-hidden shadow-sm group">
+            <img
+              src="/shop/mainn.png"
+              alt="Zamonaviy oshxona va uy texnikasi"
+              onerror="this.src='https://placehold.co/800x600/EBF3EE/185C3A?text=Texnika+Onlayn'"
+              class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CATEGORIES SECTION -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-charcoal">
+          Toifalar
+        </h2>
+        <span id="activeCategoryHint" class="text-xs font-semibold text-slateMuted transition-opacity duration-200">
+          Barchasi
+        </span>
+      </div>
+
+      <!-- Horizontal scrollable on mobile, clean grid on desktop -->
+      <div id="categoryList" class="flex lg:grid lg:grid-cols-6 gap-2.5 sm:gap-3.5 overflow-x-auto pb-1">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- PRODUCT CATALOG SECTION -->
+    <section id="catalogSection" class="space-y-5 scroll-mt-24">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-charcoal">
+          Mahsulotlar
+        </h2>
+      </div>
+
+      <!-- 2 cols mobile, 3 cols tablet, 4 cols desktop -->
+      <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+        <!-- Product cards rendered by JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="emptyState" class="hidden py-16 px-4 text-center rounded-[24px] bg-forest-card card-animate">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-white text-forest flex items-center justify-center shadow-xs">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+        </div>
+        <p class="text-base font-extrabold text-charcoal">Hech narsa topilmadi</p>
+        <button
+          onclick="resetCatalog()"
+          class="cozy-press mt-4 h-10 px-5 rounded-full bg-forest text-white text-xs font-bold hover:bg-forest-dark"
+        >
+          Barchasini ko‘rsatish
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MINIMAL DEEP FOREST FOOTER -->
+  <footer class="bg-forest-ink text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-8 border-b border-white/10">
+        
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-forest text-white flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="18" rx="3" />
+              <line x1="4" y1="9" x2="20" y2="9" />
+              <circle cx="8" cy="6" r="0.8" fill="currentColor" />
+              <circle cx="12" cy="15" r="2.5" />
+            </svg>
+          </div>
+          <div>
+            <span class="block text-base font-extrabold tracking-tight">Texnika Shop MCHJ</span>
+            <span class="block text-xs text-white/60 mt-0.5">Qulay narx • Ishonchli texnika</span>
+          </div>
+        </div>
+
+        <!-- Essential Info Pills -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold text-white/85">
+          <span class="inline-flex items-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z" />
+              <circle cx="12" cy="11" r="2" />
+            </svg>
+            Abu Saxiy, X-qator, X-do‘kon
+          </span>
+          <a href="tel:+998901234567" class="inline-flex items-center gap-2 hover:text-white transition-colors">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.2" stroke-linecap="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            +998 XX XXX-XX-XX
+          </a>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/50 font-medium">
+        <span>© 2026 Texnika Shop. Toshkent.</span>
+        <span>Ish vaqti: 09:00 – 21:00</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       FULL-SCREEN SLIDE-UP ITEM VIEWING MODAL (IWANT BOUTIQUE STYLE)
+  ========================================================== -->
+  <div
+    id="modalBackdrop"
+    onclick="closeModal()"
+    class="sheet-backdrop fixed inset-0 z-40 bg-charcoal/45 backdrop-blur-[2px]"
+  ></div>
+
+  <div
+    id="productModal"
+    role="dialog"
+    aria-modal="true"
+    class="slide-up-sheet fixed inset-0 z-50 flex justify-center pointer-events-none"
+  >
+    <div class="pointer-events-auto relative w-full sm:max-w-xl h-full bg-white sm:shadow-2xl flex flex-col overflow-hidden">
+      
+      <!-- Scrollable Full-Height Content -->
+      <div id="modalScrollContainer" class="flex-1 overflow-y-auto pb-32">
+        
+        <!-- Top Swipeable Photo Carousel -->
+        <div class="relative w-full aspect-square bg-forest-card overflow-hidden select-none">
+          
+          <!-- Floating Top Controls (Down Chevron Close on Left + Discount Pill on Right) -->
+          <div class="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between">
+            <button
+              type="button"
+              onclick="closeModal()"
+              aria-label="Yopish"
+              class="cozy-press w-10 h-10 rounded-full bg-white/90 backdrop-blur-md text-charcoal shadow-md flex items-center justify-center hover:bg-white"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
+            <span
+              id="modalDiscountBadge"
+              class="hidden px-3.5 py-1.5 rounded-full bg-forest text-white text-xs font-extrabold shadow-md"
+            >
+              -12%
+            </span>
+          </div>
+
+          <!-- Draggable Carousel Track -->
+          <div
+            id="carouselTrack"
+            class="w-full h-full flex transition-transform duration-300 ease-out cursor-grab active:cursor-grabbing"
+          >
+            <!-- Slides injected by JS -->
+          </div>
+        </div>
+
+        <!-- Animated Pill Pagination Dots -->
+        <div id="carouselDots" class="flex items-center justify-center gap-2 py-3.5 bg-white">
+          <!-- Dots injected by JS -->
+        </div>
+
+        <!-- Product Details Section -->
+        <div class="px-5 pt-1 space-y-5">
+          
+          <!-- Price & Category Pill + Product Title -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-baseline gap-2.5">
+                <p id="modalPrice" class="text-2xl sm:text-3xl font-extrabold text-charcoal tracking-tight">
+                  0 so‘m
+                </p>
+                <span id="modalOldPrice" class="hidden text-sm font-semibold text-slateMuted line-through">
+                  0 so‘m
+                </span>
+              </div>
+              <span id="modalCategoryPill" class="text-xs font-extrabold px-3 py-1 rounded-full bg-forest-soft text-forest">
+                Toifa
+              </span>
+            </div>
+
+            <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-charcoal leading-snug">
+              Mahsulot nomi
+            </h2>
+          </div>
+
+          <div class="h-[1px] w-full bg-forest-soft"></div>
+
+          <!-- Concise Product Description -->
+          <div class="space-y-1.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slateMuted">Tavsif</h3>
+            <p id="modalDescription" class="text-sm font-medium text-charcoal/85 leading-relaxed">
+              Zamonaviy va tejamkor maishiy texnika.
+            </p>
+          </div>
+
+          <!-- Technical Specifications Card -->
+          <div class="rounded-[22px] bg-forest-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-charcoal flex items-center gap-1.5">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#185C3A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="6" x2="20" y2="6" />
+                  <line x1="4" y1="12" x2="14" y2="12" />
+                  <line x1="4" y1="18" x2="18" y2="18" />
+                </svg>
+                <span>Texnik xususiyatlari</span>
+              </h3>
+              <span class="text-[11px] font-bold text-forest">Rasmiy kafolat</span>
+            </div>
+
+            <div id="modalSpecsGrid" class="grid grid-cols-2 gap-2.5">
+              <!-- Specs injected by JS -->
+            </div>
+          </div>
+
+          <!-- Store Availability Card -->
+          <div class="rounded-[20px] border border-forest-soft bg-white p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slateMuted font-semibold">Do‘kon manzili</span>
+              <span class="font-extrabold text-charcoal text-right">Abu Saxiy, 3-qator, 42-do‘kon</span>
+            </div>
+            <div class="h-[1px] bg-forest-soft"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slateMuted font-semibold">Holati</span>
+              <span class="inline-flex items-center gap-1.5 font-extrabold text-forest">
+                <span class="w-2 h-2 rounded-full bg-forest"></span>
+                Sotuvda bor
+              </span>
+            </div>
+            <div class="h-[1px] bg-forest-soft"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slateMuted font-semibold">Yetkazib berish</span>
+              <span class="font-extrabold text-charcoal">Toshkent bo‘ylab mavjud</span>
+            </div>
+          </div>
+
+          <!-- Horizontal Similar Appliances Row -->
+          <div class="pt-1 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-charcoal tracking-tight">O‘xshash texnikalar</h3>
+              <span class="text-[11px] font-semibold text-slateMuted">Suring →</span>
+            </div>
+            <div
+              id="modalSimilarRow"
+              class="flex flex-row gap-3 overflow-x-auto pb-2 -mx-5 px-5 snap-x snap-mandatory"
+            >
+              <!-- Similar products injected by JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Fixed Bottom Frosted Action Bar -->
+      <div
+        class="shrink-0 bg-white/95 backdrop-blur-md border-t border-forest-soft px-4 sm:px-5 py-3.5"
+        style="padding-bottom: calc(14px + var(--safe-bottom));"
+      >
+        <div class="grid grid-cols-12 gap-2.5">
+          <button
+            type="button"
+            onclick="orderViaTelegram()"
+            class="cozy-press col-span-8 h-12 px-4 rounded-full bg-forest hover:bg-forest-dark text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md shadow-forest/20"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+            <span>Telegram orqali buyurtma</span>
+          </button>
+
+          <a
+            href="tel:+998901234567"
+            class="cozy-press col-span-4 h-12 px-3 rounded-full bg-forest-card hover:bg-forest-cardHover text-charcoal text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#185C3A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <span>Qo‘ng‘iroq</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FLOATING COZY ORDER CONFIRMATION TOAST -->
+  <div
+    id="orderToast"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 -translate-y-2 w-[92%] max-w-sm"
+  >
+    <div class="px-4 py-3 rounded-2xl bg-forest-ink text-white shadow-xl flex items-center gap-3">
+      <span class="w-7 h-7 rounded-full bg-forest text-white flex items-center justify-center shrink-0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </span>
+      <div class="min-w-0">
+        <p id="toastTitle" class="text-xs font-extrabold truncate">Buyurtma tayyor</p>
+        <p class="text-[11px] font-medium text-white/75 truncate">@texnika_onlayn_abusaxiy • +998 90 123-45-67</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATALOG DATA & INTERACTIONS -->
+  <script>
+    const appliances = [
+      {
+        id: 1,
+        name: 'Samsung Sovutgich',
+        category: 'Sovutgichlar',
+        price: 7850000,
+        badge: '-12%',
+        image: '/shop/fridge.jpg',
+        gallery: [
+          '/shop/fridge.jpg',
+          'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=800&q=85',
+          'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=800&q=85'
+        ],
+        description: 'No Frost tizimli va tejamkor Digital Inverter kompressorli zamonaviy sovutgich. Mahsulotlarni uzoq vaqt yangi saqlaydi va shovqinsiz ishlaydi.',
+        specs: [
+          { label: 'Hajmi', value: '340 litr' },
+          { label: 'Tizim', value: 'No Frost' },
+          { label: 'Energiya klassi', value: 'A++' },
+          { label: 'Kafolat', value: '3 yil' },
+        ],
+      },
+      {
+        id: 2,
+        name: 'Kir yuvish mashinasi',
+        category: 'Kir yuvish',
+        price: 5900000,
+        oldPrice: null,
+        badge: 'Top',
+        image: '/shop/washing machine.jpg',
+        gallery: [
+          '/shop/washing machine.jpg',
+          'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=800&q=85',
+          'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=800&q=85'
+        ],
+        description: 'AI DD intellektual dvigatel va bug‘ bilan tozalash funksiyasiga ega kir yuvish mashinasi. Matolarni ehtiyotkorlik bilan yuvadi.',
+        specs: [
+          { label: 'Sig‘imi', value: '8.5 kg' },
+          { label: 'Motor', value: 'AI DD Inverter' },
+          { label: 'Energiya klassi', value: 'A+++' },
+          { label: 'Kafolat', value: '3 yil' },
+        ],
+      },
+      {
+        id: 3,
+        name: 'Printer',
+        category: 'Printerlar',
+        price: 4450000,
+        badge: '-13%',
+        image: '/shop/printer.jpg',
+        gallery: [
+          '/shop/printer.jpg',
+          'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&w=800&q=85'
+        ],
+        description: 'Uy va ofis uchun tezkor hamda tejamkor ko‘p funksiyali printer. Wi-Fi orqali telefon va noutbukdan to‘g‘ridan-to‘g‘ri chop etish imkoniyati.',
+        specs: [
+          { label: 'Chop etish', value: 'Lazerli / Rangli' },
+          { label: 'Ulanish', value: 'Wi-Fi / USB' },
+          { label: 'Tezligi', value: '28 bet/daq' },
+          { label: 'Kafolat', value: '1 yil' },
+        ],
+      },
+      {
+        id: 4,
+        name: 'Proyektor',
+        category: 'Ofis',
+        price: 6850000,
+        oldPrice: null,
+        badge: 'Yangi',
+        image: '/shop/projector.jpg',
+        gallery: [
+          '/shop/projector.jpg',
+          'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=800&q=85'
+        ],
+        description: 'Uyingizda haqiqiy kinoteatr muhitini yaratuvchi yorqin 4K qo‘llab-quvvatlovchi Smart proyektor. Avtofokus va o‘rnatilgan dinamiklar bilan.',
+        specs: [
+          { label: 'Tasvir', value: '150" gacha 4K' },
+          { label: 'Yorqinlik', value: '1200 ANSI' },
+          { label: 'Tizim', value: 'Android TV' },
+          { label: 'Kafolat', value: '1 yil' },
+        ],
+      },
+      {
+        id: 5,
+        name: 'Kompyuter Sichqonchasi',
+        category: 'Ofis',
+        price: 150000,
+        badge: '-12%',
+        image: '/shop/mouse.jpg',
+        gallery: [
+          'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=85',
+          'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=85'
+        ],
+        description: 'Yangi maydalangan qahva donlaridan bir tugma bilan xushbo‘y espresso va kapuchino tayyorlovchi avtomat kofe mashinasi.',
+        specs: [
+          { label: 'Bosim', value: '15 bar' },
+          { label: 'Turi', value: 'Avtomat espresso' },
+          { label: 'Idish hajmi', value: '1.8 litr' },
+          { label: 'Kafolat', value: '2 yil' },
+        ],
+      },
+      {
+        id: 6,
+        name: 'RGB Gaming Mikrofon',
+        category: 'Ofis',
+        price: 1480000,
+        oldPrice: null,
+        badge: 'Top',
+        image: '/shop/mikrofon.jpg',
+        gallery: [
+          'https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?auto=format&fit=crop&w=800&q=85'
+        ],
+        description: 'Sensorli boshqaruv va gril funksiyasiga ega zamonaviy mikroto‘lqinli pech. Oson tozalanuvchi ichki qoplama va tez isitish rejimi.',
+        specs: [
+          { label: 'Hajmi', value: '25 litr' },
+          { label: 'Quvvati', value: '900 Vt + Gril' },
+          { label: 'Boshqaruv', value: 'Sensorli' },
+          { label: 'Kafolat', value: '2 yil' },
+        ],
+      },
+      {
+        id: 7,
+        name: 'Oshxona Mikseri',
+        category: 'Oshxona',
+        price: 2050000,
+        oldPrice: 4200000,
+        badge: '-15%',
+        image: '/shop/mixer.jpg',
+        gallery: [
+          'https://images.unsplash.com/photo-1589894404892-7310b92ea7a2?auto=format&fit=crop&w=800&q=85'
+        ],
+        description: 'LDS lazerli navigatsiya va nam tozalash tizimiga ega aqlli robot-changyutgich. Telefon ilovasi orqali xonalar xaritasini boshqaring.',
+        specs: [
+          { label: 'So‘rish kuchi', value: '4000 Pa' },
+          { label: 'Navigatsiya', value: 'LDS Lazer' },
+          { label: 'Ish vaqti', value: '120 daqiqa' },
+          { label: 'Kafolat', value: '1 yil' },
+        ],
+      },
+      {
+        id: 8,
+        name: 'Qo\'l Pilesosi',
+        category: 'Tozalash',
+        price: 6450000,
+        oldPrice: null,
+        badge: null,
+        image: '/shop/vacuum.jpg',
+        gallery: [
+          'https://images.unsplash.com/photo-1581622558663-b2e33377dfb2?auto=format&fit=crop&w=800&q=85'
+        ],
+        description: 'Nemis sifatidagi keng sig‘imli idish yuvish mashinasi. EcoSilence Drive motori tufayli juda jim ishlaydi va suvni tejaydi.',
+        specs: [
+          { label: 'Sig‘imi', value: '12 to‘plam' },
+          { label: 'Dasturlar', value: '6 ta rejim' },
+          { label: 'Energiya klassi', value: 'A++' },
+          { label: 'Kafolat', value: '3 yil' },
+        ],
+      },
+    ];
+
+    const categories = [
+      { id: 'Barchasi', label: 'Barchasi' },
+      { id: 'Sovutgichlar', label: 'Sovutgichlar' },
+      { id: 'Kir yuvish', label: 'Kir yuvish' },
+      { id: 'Printerlar', label: 'Printerlar' },
+      { id: 'Televizorlar', label: 'Televizorlar' },
+      { id: 'Oshxona', label: 'Oshxona' },
+    ];
+
+    let activeCategory = 'Barchasi';
+    let searchQuery = '';
+    let currentModalItem = null;
+    let carouselIndex = 0;
+    let isSearchOpen = false;
+
+    function formatUZS(amount) {
+      return Number(amount).toLocaleString('ru-RU') + ' so‘m';
+    }
+
+    /* =========================================================
+       1. MORPHING STICKY NAVBAR & FULL-WIDTH SEARCH
+    ========================================================= */
+    const mainHeader = document.getElementById('mainHeader');
+    const searchInput = document.getElementById('searchInput');
+
+    function handleNavbarScroll() {
+      const scrolled = window.scrollY > 24;
+      if (scrolled) {
+        mainHeader.classList.add('is-scrolled', 'bg-white/95', 'backdrop-blur-md', 'shadow-xs');
+        mainHeader.classList.remove('bg-white');
+      } else {
+        mainHeader.classList.remove('is-scrolled', 'bg-white/95', 'backdrop-blur-md', 'shadow-xs');
+        mainHeader.classList.add('bg-white');
+      }
+    }
+
+    window.addEventListener('scroll', handleNavbarScroll, { passive: true });
+    handleNavbarScroll();
+
+    function openNavbarSearch() {
+      isSearchOpen = true;
+      mainHeader.classList.add('search-open');
+      setTimeout(() => {
+        searchInput.focus();
+      }, 120);
+    }
+
+    function closeNavbarSearch() {
+      isSearchOpen = false;
+      mainHeader.classList.remove('search-open');
+      searchInput.blur();
+      if (searchQuery !== '') {
+        searchQuery = '';
+        searchInput.value = '';
+        renderProducts();
+      }
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    /* =========================================================
+       2. CATEGORIES & CATALOG RENDERING
+    ========================================================= */
+    function getCategoryIcon(cat) {
+      switch (cat) {
+        case 'Sovutgichlar':
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="5" y1="9" x2="19" y2="9"/><line x1="9" y1="5.5" x2="9" y2="6.5"/><line x1="9" y1="12.5" x2="9" y2="15.5"/></svg>`;
+        case 'Kir yuvish':
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><line x1="8" y1="6" x2="10" y2="6"/></svg>`;
+        case 'Printerlar':
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`;
+        case 'Televizorlar':
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>`;
+        case 'Oshxona':
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>`;
+        default:
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`;
+      }
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoryList');
+      document.getElementById('activeCategoryHint').textContent = activeCategory;
+
+      container.innerHTML = categories
+        .map((cat) => {
+          const isActive = activeCategory === cat.id;
+          return `
+            <button
+              onclick="selectCategory('${cat.id}')"
+              class="cozy-press shrink-0 flex items-center justify-between gap-2.5 px-4 py-3 sm:py-3.5 rounded-2xl text-xs sm:text-sm font-bold ${
+                isActive
+                  ? 'bg-forest text-white shadow-sm'
+                  : 'bg-forest-card hover:bg-forest-cardHover text-charcoal'
+              }"
+            >
+              <span class="flex items-center gap-2">
+                ${getCategoryIcon(cat.id)}
+                <span>${cat.label}</span>
+              </span>
+              <span class="w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
+                isActive ? 'bg-white/20 text-white' : 'bg-charcoal text-white'
+              }">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      const filtered = appliances.filter((item) => {
+        const matchCat =
+          activeCategory === 'Barchasi' ||
+          item.category === activeCategory ||
+          (activeCategory === 'Oshxona' && item.category === 'Tozalash');
+
+        const q = searchQuery.trim().toLowerCase();
+        const matchSearch =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered
+        .map((item, index) => {
+          const fallbackUrl = `https://placehold.co/600x600/F2F6F4/185C3A?text=${encodeURIComponent(item.category)}`;
+          const delay = Math.min(index * 45, 320);
+          return `
+            <article
+              onclick="openModal(${item.id})"
+              style="animation-delay: ${delay}ms;"
+              class="card-animate cozy-press group bg-white rounded-[22px] p-2.5 sm:p-3.5 border border-forest-soft hover:border-forest/35 hover:shadow-lg hover:shadow-forest/5 cursor-pointer flex flex-col justify-between"
+            >
+              <div>
+                <!-- Soft Sage Image Box -->
+                <div class="relative aspect-square rounded-[16px] bg-forest-card overflow-hidden">
+                  ${
+                    item.badge
+                      ? `<span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full bg-forest text-white text-[11px] font-extrabold tracking-tight shadow-xs">
+                          ${item.badge}
+                        </span>`
+                      : ''
+                  }
+                  <img
+                    src="${item.image}"
+                    alt="${item.name}"
+                    loading="lazy"
+                    onerror="this.src='${fallbackUrl}'"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                  />
+                </div>
+
+                <!-- Product Title & Price -->
+                <div class="pt-3 px-1">
+                  <span class="block text-[11px] font-semibold text-slateMuted">
+                    ${item.category}
+                  </span>
+                  <h3 class="mt-0.5 text-sm sm:text-base font-extrabold text-charcoal leading-snug line-clamp-2 group-hover:text-forest transition-colors">
+                    ${item.name}
+                  </h3>
+
+                  <div class="mt-2 flex flex-wrap items-baseline gap-1.5">
+                    <span class="text-sm sm:text-base font-extrabold text-charcoal">
+                      ${formatUZS(item.price)}
+                    </span>
+                    ${
+                      item.oldPrice
+                        ? `<span class="text-[11px] font-semibold text-slateMuted line-through">
+                            ${formatUZS(item.oldPrice)}
+                          </span>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- Forest Green Pill Button -->
+              <div class="pt-3 px-1">
+                <button
+                  type="button"
+                  class="w-full h-9 sm:h-10 rounded-full bg-forest group-hover:bg-forest-dark text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <span>Ko‘rish</span>
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    /* =========================================================
+       3. IWANT-STYLE FULL-SCREEN SLIDE-UP MODAL & CAROUSEL
+    ========================================================= */
+    function renderCarouselDots(total) {
+      const dotsEl = document.getElementById('carouselDots');
+      if (total <= 1) {
+        dotsEl.innerHTML = '';
+        return;
+      }
+      dotsEl.innerHTML = Array.from({ length: total })
+        .map((_, idx) => {
+          const isActive = idx === carouselIndex;
+          return `
+            <button
+              type="button"
+              onclick="goToCarouselSlide(${idx})"
+              aria-label="Rasm ${idx + 1}"
+              class="h-2 rounded-full transition-all duration-300 ${
+                isActive ? 'w-6 bg-forest' : 'w-2 bg-forest/25 hover:bg-forest/45'
+              }"
+            ></button>
+          `;
+        })
+        .join('');
+    }
+
+    function goToCarouselSlide(idx) {
+      if (!currentModalItem) return;
+      const images = currentModalItem.gallery?.length ? currentModalItem.gallery : [currentModalItem.image];
+      carouselIndex = Math.max(0, Math.min(idx, images.length - 1));
+      const track = document.getElementById('carouselTrack');
+      track.style.transform = `translateX(-${carouselIndex * 100}%)`;
+      renderCarouselDots(images.length);
+    }
+
+    // Touch & Mouse Drag Swipe for Carousel
+    (function initCarouselSwipe() {
+      const track = document.getElementById('carouselTrack');
+      let startX = 0;
+      let deltaX = 0;
+      let isDragging = false;
+
+      function onStart(clientX) {
+        if (!currentModalItem) return;
+        const images = currentModalItem.gallery?.length ? currentModalItem.gallery : [currentModalItem.image];
+        if (images.length <= 1) return;
+        isDragging = true;
+        startX = clientX;
+        deltaX = 0;
+        track.style.transition = 'none';
+      }
+
+      function onMove(clientX) {
+        if (!isDragging) return;
+        deltaX = clientX - startX;
+        const width = track.offsetWidth || 1;
+        const basePercent = -carouselIndex * 100;
+        const dragPercent = (deltaX / width) * 100;
+        track.style.transform = `translateX(${basePercent + dragPercent}%)`;
+      }
+
+      function onEnd() {
+        if (!isDragging) return;
+        isDragging = false;
+        track.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
+        const images = currentModalItem.gallery?.length ? currentModalItem.gallery : [currentModalItem.image];
+        const threshold = 45;
+        if (deltaX < -threshold && carouselIndex < images.length - 1) {
+          carouselIndex++;
+        } else if (deltaX > threshold && carouselIndex > 0) {
+          carouselIndex--;
+        }
+        goToCarouselSlide(carouselIndex);
+      }
+
+      track.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
+      track.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
+      track.addEventListener('touchend', onEnd);
+
+      track.addEventListener('mousedown', (e) => onStart(e.clientX));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX));
+      window.addEventListener('mouseup', onEnd);
+    })();
+
+    function renderSimilarItems(currentItem) {
+      const container = document.getElementById('modalSimilarRow');
+      const sameCategory = appliances.filter((a) => a.id !== currentItem.id && a.category === currentItem.category);
+      const others = appliances.filter((a) => a.id !== currentItem.id && a.category !== currentItem.category);
+      const similar = [...sameCategory, ...others].slice(0, 6);
+
+      container.scrollLeft = 0;
+      container.innerHTML = similar
+        .map((item) => {
+          const fallbackUrl = `https://placehold.co/400x400/F2F6F4/185C3A?text=${encodeURIComponent(item.category)}`;
+          return `
+            <article
+              onclick="openModal(${item.id})"
+              class="cozy-press snap-start shrink-0 w-[148px] bg-white border border-forest-soft hover:border-forest/35 rounded-[18px] p-2 cursor-pointer flex flex-col justify-between transition-all"
+            >
+              <div>
+                <div class="aspect-square rounded-[13px] bg-forest-card overflow-hidden">
+                  <img
+                    src="${item.image}"
+                    alt="${item.name}"
+                    loading="lazy"
+                    onerror="this.src='${fallbackUrl}'"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+                <div class="pt-2 px-0.5">
+                  <p class="text-xs font-extrabold text-charcoal">
+                    ${formatUZS(item.price)}
+                  </p>
+                  <h4 class="mt-0.5 text-xs font-bold text-charcoal line-clamp-1">
+                    ${item.name}
+                  </h4>
+                  <span class="block text-[10px] font-semibold text-slateMuted mt-0.5">
+                    ${item.category}
+                  </span>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function openModal(id) {
+      const item = appliances.find((a) => a.id === id);
+      if (!item) return;
+      currentModalItem = item;
+      carouselIndex = 0;
+
+      const images = item.gallery?.length ? item.gallery : [item.image];
+      const fallbackUrl = `https://placehold.co/800x800/F2F6F4/185C3A?text=${encodeURIComponent(item.category)}`;
+
+      const track = document.getElementById('carouselTrack');
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0%)';
+      track.innerHTML = images
+        .map(
+          (src, idx) => `
+          <div class="w-full h-full shrink-0 bg-forest-card">
+            <img
+              src="${src}"
+              alt="${item.name} ${idx + 1}"
+              onerror="this.src='${fallbackUrl}'"
+              class="w-full h-full object-cover pointer-events-none"
+            />
+          </div>
+        `
+        )
+        .join('');
+
+      requestAnimationFrame(() => {
+        track.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
+      });
+
+      renderCarouselDots(images.length);
+
+      document.getElementById('modalCategoryPill').textContent = item.category;
+      document.getElementById('modalTitle').textContent = item.name;
+      document.getElementById('modalPrice').textContent = formatUZS(item.price);
+      document.getElementById('modalDescription').textContent =
+        item.description || 'Yuqori sifatli va energiya tejamkor maishiy texnika.';
+
+      const oldPriceEl = document.getElementById('modalOldPrice');
+      if (item.oldPrice) {
+        oldPriceEl.textContent = formatUZS(item.oldPrice);
+        oldPriceEl.classList.remove('hidden');
+      } else {
+        oldPriceEl.classList.add('hidden');
+      }
+
+      const badgeEl = document.getElementById('modalDiscountBadge');
+      if (item.badge) {
+        badgeEl.textContent = item.badge;
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+
+      const specsGrid = document.getElementById('modalSpecsGrid');
+      specsGrid.innerHTML = item.specs
+        .map(
+          (s) => `
+          <div class="px-3.5 py-2.5 rounded-2xl bg-white">
+            <span class="block text-[11px] font-semibold text-slateMuted">${s.label}</span>
+            <span class="block text-xs sm:text-sm font-extrabold text-charcoal mt-0.5">${s.value}</span>
+          </div>
+        `
+        )
+        .join('');
+
+      renderSimilarItems(item);
+
+      document.getElementById('modalScrollContainer').scrollTo({ top: 0, behavior: 'auto' });
+      document.getElementById('modalBackdrop').classList.add('active');
+      document.getElementById('productModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('active');
+      document.getElementById('productModal').classList.remove('active');
+      document.body.style.overflow = '';
+      currentModalItem = null;
+    }
+
+    function orderViaTelegram() {
+      if (!currentModalItem) return;
+      const toast = document.getElementById('orderToast');
+      document.getElementById('toastTitle').textContent = `${currentModalItem.name} tanlandi`;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function resetCatalog() {
+      activeCategory = 'Barchasi';
+      searchQuery = '';
+      searchInput.value = '';
+      if (isSearchOpen) {
+        isSearchOpen = false;
+        mainHeader.classList.remove('search-open');
+      }
+      renderCategories();
+      renderProducts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Escape key closes modal first, then search bar
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('productModal').classList.contains('active')) {
+          closeModal();
+        } else if (isSearchOpen) {
+          closeNavbarSearch();
+        }
+      }
+    });
+
+    // Initialize
+    renderCategories();
+    renderProducts();
+  </script>
+</body>
+</html>
